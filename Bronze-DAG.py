@@ -9,7 +9,7 @@ from vm_helper import run_layer
 DEFAULT_ARGS = {
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
-    "email": ["CHANGE_ME@example.com"],
+    "email": ["logan.umina@usu.edu", "a02357532@usu.edu", "a02404968@usu.edu", "a02342111@usu.edu"],
     "email_on_failure": True,
     "email_on_retry": False,
 }
