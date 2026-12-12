@@ -1,17 +1,10 @@
 # Creates a VM, clones the project repo, runs the bronze layer, and deletes the VM even when that layer fails
 
-# Required Airflow Variables:
+# Airflow Variables I need:
 #   azure_subscription_id, azure_tenant_id, azure_client_id, azure_client_secret
 #   azure_resource_group, azure_location, azure_vnet_name, azure_subnet_name
 #   STORAGE_ACCOUNT, STORAGE_KEY
-# Optional Airflow Variables (default in parentheses):
-#   azure_vm_size (Standard_B2s)
-#   azure_image (Ubuntu2204)
-#   azure_admin_username (azureuser)
-#   pipeline_git_url (https://github.com/ChaseGrant-c/DATA-5330-Final-Project.git)
-#   pipeline_git_ref (main)
-# The worker needs the Azure CLI and ssh-keygen. The subnet needs outbound
-# internet so the VM can clone GitHub, pip install, and reach the lake.
+# The worker needs the Azure CLI and ssh-keygen. The subnet needs outbound internet so the VM can clone GitHub, pip install, and reach the Data lake.
 
 from __future__ import annotations
 
