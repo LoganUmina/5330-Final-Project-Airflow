@@ -17,7 +17,6 @@ DEFAULT_ARGS = {
 # Step 1: Run the bronze layer in airflow
 def run_bronze():
     run_layer("bronze")
-
 # Step 2: create the pipeline and add the function as a task
 with DAG(
     dag_id="bronze",
