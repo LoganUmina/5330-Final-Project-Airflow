@@ -233,7 +233,7 @@ def _remote_script(cfg: Settings, layer: str) -> str:
     account = shlex.quote(cfg.storage_account)
     key = shlex.quote(cfg.storage_key)
     script_name = shlex.quote(f"{layer}.py")
-    return f"""set -euo pipefail
+    return f"""set -eu
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -y
 sudo apt-get install -y python3-pip python3-venv git
