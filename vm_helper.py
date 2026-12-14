@@ -228,6 +228,7 @@ def _run_pipeline(cfg: Settings, names: Names, env: dict, layer: str) -> None:
 def _remote_script(cfg: Settings, layer: str) -> str:
     # Shell that runs on the VM
     # pipeline_git_ref can be a branch, a tag, or a commit, but the default is main
+    email = shlex.quote(_required("NWS_CONTACT_EMAIL"))
     url = shlex.quote(cfg.git_url)
     ref = shlex.quote(cfg.git_ref)
     account = shlex.quote(cfg.storage_account)
@@ -245,6 +246,7 @@ python3 -m venv /tmp/venv
 /tmp/venv/bin/pip install -r /tmp/pipeline/requirements.txt
 export STORAGE_ACCOUNT={account}
 export STORAGE_KEY={key}
+export NWS_CONTACT_EMAIL={email}
 set +e
 /tmp/venv/bin/python /tmp/pipeline/pipeline/{script_name}
 code=$?
