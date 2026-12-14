@@ -1,10 +1,12 @@
-# Creates a VM, clones the project repo, runs the bronze layer, and deletes the VM even when that layer fails
+# Creates a VM, clones the project repo, runs one layer, and deletes the VM even when that layer fails
 
 # Airflow Variables I need:
-#   azure_subscription_id, azure_tenant_id, azure_client_id, azure_client_secret
+#   azure_subscription_id
 #   azure_resource_group, azure_location, azure_vnet_name, azure_subnet_name
 #   STORAGE_ACCOUNT, STORAGE_KEY
-# The worker needs the Azure CLI and ssh-keygen. The subnet needs outbound internet so the VM can clone GitHub, pip install, and reach the Data lake.
+# The Airflow VM signs in with its system-assigned managed identity.
+# That identity needs Contributor on the resource group.
+# The worker needs the Azure CLI and ssh-keygen. The subnet needs outbound internet so the VM can clone GitHub, pip install, and reach the data lake.
 
 from __future__ import annotations
 
@@ -31,9 +33,6 @@ PIPELINE_GIT_URL = "https://github.com/ChaseGrant-c/DATA-5330-Final-Project.git"
 @dataclass(frozen=True)
 class Settings:
     subscription_id: str
-    tenant_id: str
-    client_id: str
-    client_secret: str
     resource_group: str
     location: str
     vnet_name: str
@@ -46,9 +45,9 @@ class Settings:
     git_url: str
     git_ref: str
 
-    # hide the storage key and the Azure password
+    # hide the storage key
     def secrets(self) -> list[str]:
-        return [self.client_secret, self.storage_key]
+        return [self.storage_key]
 
 
 # Resource names for this task, this works for the same Airflow run, so a retry deletes the leftover VM instead of creating a second one
@@ -105,9 +104,6 @@ def _settings() -> Settings:
     # Read Variables, optional ones fall back to the defaults above
     return Settings(
         subscription_id=_required("azure_subscription_id"),
-        tenant_id=_required("azure_tenant_id"),
-        client_id=_required("azure_client_id"),
-        client_secret=_required("azure_client_secret"),
         resource_group=_required("azure_resource_group"),
         location=_required("azure_location"),
         vnet_name=_required("azure_vnet_name"),
@@ -147,18 +143,10 @@ def _names(layer: str, run_id: str) -> Names:
 
 
 def _login(cfg: Settings, env: dict) -> None:
-    # Worker must have the Azure CLI
+    # Runs on the Airflow VM, which has the system-assigned managed identity
     if shutil.which("az") is None:
         raise RuntimeError("Azure CLI (az) is not installed on the Airflow worker")
-    _az(
-        [
-            "login", "--service-principal",
-            "--username", cfg.client_id,
-            "--password", cfg.client_secret,
-            "--tenant", cfg.tenant_id,
-        ],
-        env, cfg.secrets(),
-    )
+    _az(["login", "--identity"], env, cfg.secrets())
     _az(["account", "set", "--subscription", cfg.subscription_id], env, cfg.secrets())
 
 
